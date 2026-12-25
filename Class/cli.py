@@ -24,7 +24,7 @@ class CLI(Base):
         self.wg.bender()
 
     def connect(self,params):
-        dest, token, linkType, port, network = "", "dummy", "", 51820, ""
+        dest, token, linkType, port, network, forward, forwardTo = "", "dummy", "", 51820, "", False, 0
         linkTypes = ["default","wgobfs","ipt_xor","amneziawg","awg"]
         self.wg = Wireguard(self.path)
         config = self.wg.getConfig()
@@ -42,6 +42,13 @@ class CLI(Base):
             if param == "peer": 
                 network = "peer"
                 continue
+            if param.startswith("forward"):
+                forwardTarget = re.findall(f"^forward([0-9]+)",param, re.MULTILINE)
+                if forwardTarget:
+                    subnetPrefix = ".".join(config['subnet'].split(".")[:2])
+                    forwardTo = f"http://{subnetPrefix}.{forwardTarget[0]}.1:{config['listenPort']}"
+                forward = True
+                continue
             try:
                 port = int(param)
             except:
@@ -52,8 +59,17 @@ class CLI(Base):
             subnetPrefix = ".".join(config['subnet'].split(".")[:2])
             dest = f"http://{subnetPrefix}.{pipeTarget[0]}.1:{config['listenPort']}"
         if linkType == "awg": linkType = "amneziawg"
-        status = self.wg.connect(dest,token,linkType,port,network)
+        status = self.wg.connect(dest,token,linkType,port,network,forward,forwardTo)
         print(status)
+                
+    def forward(self,dest):
+        self.wg = Wireguard(self.path)
+        config = self.wg.getConfig()
+        pipeTarget = re.findall(f"^{config['prefix']}([0-9]+)",dest, re.MULTILINE)
+        if pipeTarget:
+            subnetPrefix = ".".join(config['subnet'].split(".")[:2])
+            dest = f"http://{subnetPrefix}.{pipeTarget[0]}.1:{config['listenPort']}"
+        self.wg.forward(dest)
 
     def tunnel(self,params):
         self.wg = Wireguard(self.path)
