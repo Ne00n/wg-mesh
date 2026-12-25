@@ -333,7 +333,7 @@ class Wireguard(Base):
                 self.saveFile(resp['preSharedKey'],f"{self.path}/links/{interface}.pre")
                 self.saveFile(clientConfig,f"{self.path}/links/{interface}.sh")
                 subnetSplitted,subnetPrefix = self.Network.subnetSwitch(network)
-                linkConfig = {'remote':f"{subnetPrefix}.{resp['id']}.1",'remotePublic':connectivity.replace("[","").replace("]",""),"linkType":linkType,"mtu":1412}
+                linkConfig = {'remote':f"{subnetPrefix}.{resp['id']}.1",'remotePublic':connectivity.replace("[","").replace("]",""),"linkType":linkType,"forward":forward,"mtu":1412}
                 self.saveFile(linkConfig,f"{self.path}/links/{interface}.json")
                 self.setInterface(interface,"up")
                 status[protocol]['status'] = True
