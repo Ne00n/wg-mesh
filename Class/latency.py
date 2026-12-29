@@ -99,7 +99,7 @@ class Latency(Base):
                     if hasLoss:
                         #keep packet loss events for 20 minutes * loss
                         self.network[entry]['packetloss'][int(time.time()) + (2100 * int(peakLoss))] = {"peak":peakLoss,"latency":current}
-                        self.logger.info(f"{node['nic']} ({entry}) Packetloss detected got {len(row)} of {pings -1}")
+                        self.logger.info(f"{node['nic']} ({entry}) Packetloss detected got {len(row)} of {pings}")
 
                     eventCount,eventScore = self.countEvents(self.network,entry,'packetloss')
                     #multiply by 10 otherwise small package loss may not result in routing changes
