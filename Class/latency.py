@@ -154,7 +154,6 @@ class Latency(Base):
                 self.logger.warning("Nothing todo")
             else:
                 #save in memory so we don't have to read the config file again
-                self.notifications(latencyData)
                 self.latencyData = copy.deepcopy(latencyData)
                 birdConfig = self.Templator.genBird(latencyData,self.peers,self.config)
                 #write
@@ -190,80 +189,6 @@ class Latency(Base):
         self.latencyData = copy.deepcopy(latencyData)
         self.latencyDataState = copy.deepcopy(latencyData)
         self.peers = peers
-
-    def sendMessage(self,status,row,oldRow={}):
-        linkOnDisk = self.currentLinks[f"{row['nic']}.sh"]
-        mtr = ["..."]
-        if status != 1:
-            if linkOnDisk['remotePublic']:
-                targetIP = linkOnDisk['remotePublic']
-                targetIP = targetIP.replace("[","").replace("]","")
-                mtr = self.cmd(f'mtr {targetIP} --report --report-cycles 3 --no-dns')
-                #if the mtr fails to run, grab the error message instead
-                if not mtr[0] and mtr[1]: mtr[0] = mtr[1]
-            else:
-                mtr = ["No public ip available for mtr",""]
-        notifications = self.config['notifications']
-        if status == 1:
-            self.notify(notifications['gotifyUp'],f"Node {self.config['id']}: {row['nic']} is up",f"{row['nic']} has been down {self.network[row['target']]['outages']} times")
-        elif status == 2:
-            newLatency = round(row['base'] / 10)
-            oldLatency = round(oldRow['base'] / 10)
-            diff = round(newLatency - oldLatency)
-            self.notify(notifications['gotifyChanges'],f"Node {self.config['id']}: {row['nic']} +{diff}ms, {oldLatency}ms to {newLatency}ms",f"{mtr[0]}")
-        else:
-            self.notify(notifications['gotifyDown'],f"Node {self.config['id']}: {row['nic']} is down ({self.network[row['target']]['outages']})",f"{mtr[0]}")
-
-    def notifications(self,latencyData):
-        messages = {"up":[],"down":[],"changes":[]}
-        for index,row in enumerate(latencyData):
-            notifications = self.config['notifications']
-            oldRow = self.getRecentLatencyData(row['target'])
-            diff = round((row['base'] / 10) - (oldRow['base'] / 10))
-            nic = row['nic']
-            if self.network[row['target']]['state']: 
-                self.network[row['target']]['lastOnline'] = int(time.time())
-            elif not 'lastOnline' in self.network[row['target']]:
-                self.network[row['target']]['lastOnline'] = int(time.time())
-            if not self.network[row['target']]['state'] and row['cost'] != 65534:
-                self.network[row['target']]['state'] = 1
-                self.logger.warning(f"Link {row['nic']} is up")
-                #send push notifcations out only the first time and every 5th time, instead of everytime...
-                if self.network[row['target']]['state'] == 1 or self.network[row['target']]['outages'] % 5 == 0 and notifications['enabled'] and notifications['gotifyUp'] and notifications['gotifyUp'] != "disabled":
-                    messages['up'].append([1,copy.deepcopy(row)])
-            elif self.network[row['target']]['state'] and row['cost'] == 65534:
-                self.network[row['target']]['state'] = 0
-                self.network[row['target']]['outages'] += 1
-                self.logger.warning(f"Link {row['nic']} is down")
-                #send push notifcations out only the first time and every 5th time, instead of everytime...
-                if self.network[row['target']]['state'] == 1 or self.network[row['target']]['outages'] % 5 == 0 and notifications['enabled'] and notifications['gotifyDown'] and notifications['gotifyDown'] != "disabled":
-                    messages['down'].append([0,copy.deepcopy(row)])
-            #if the difference suddenly is bigger than or equal 20ms, trigger an mtr + ignore negative changes
-            elif diff >= 20 and diff <= 2000:
-                self.logger.debug(f"{nic} +{diff}ms, before {round(oldRow['base'] / 10)}ms, now {round(row['base'] / 10)}ms")
-                if notifications['enabled'] and notifications['gotifyChanges'] and notifications['gotifyChanges'] != "disabled":
-                    messages['changes'].append([2,copy.deepcopy(row),copy.deepcopy(oldRow)])
-        #processing gotify messages
-        threshold = len(latencyData) / 2
-        #ignore if half of our connections report in
-        if len(messages['up']) <= threshold:
-            for message in messages['up']:
-                sendMessage = Thread(target=self.sendMessage, args=(message))
-                sendMessage.start()
-        else:
-            self.logger.warning(f"Skipping linkUp gotify messages {len(messages['up'])}/{threshold}")
-        if len(messages['down']) <= threshold:
-            for message in messages['down']:
-                sendMessage = Thread(target=self.sendMessage, args=(message))
-                sendMessage.start()
-        else:
-            self.logger.warning(f"Skipping linkDown gotify messages {len(messages['down'])}/{threshold}")
-        if len(messages['changes']) <= threshold:
-            for message in messages['changes']:
-                sendMessage = Thread(target=self.sendMessage, args=(message))
-                sendMessage.start()
-        else:
-            self.logger.warning(f"Skipping changes gotify messages {len(messages['changes'])}/{threshold}")
 
     def getConfig(self):
         return self.config

@@ -239,8 +239,6 @@ class CLI(Base):
             config['bird']['importAll'] = False
         elif "client" in option:
             config['bird']['client'] = False
-        elif "notifications" in option:
-            config['notifications']['enabled'] = False
         elif "wgobfs" in option:
             if "wgobfs" in config['linkTypes']: config['linkTypes'].remove("wgobfs")
         elif "ipt_xor" in option:
@@ -277,8 +275,6 @@ class CLI(Base):
             config['bird']['importAll'] = True
         elif "client" in option:
             config['bird']['client'] = True
-        elif "notifications" in option:
-            config['notifications']['enabled'] = True
         elif "wgobfs" in option:
             if not "wgobfs" in config['linkTypes']: config['linkTypes'].append("wgobfs")
             print("You still need to install wgobfs with: bash /opt/wg-mesh/tools/wgobfs.sh")
@@ -306,7 +302,7 @@ class CLI(Base):
         print("You should reload the services to apply any config changes")
 
     def setOption(self,options):
-        validOptions = ["prefix","defaultLinkType","basePort","tick","reloadInterval","hello","operationMode","networkID","loglevel","vxlanOffset","subnet","subnetv6","subnetVXLAN","subnetPeer","subnetPeerv6","AllowedPeers","gotifyUp","gotifyDown","gotifyError",'gotifyDiag','gotifyChanges','gotifyMonitor','blacklist','secret']
+        validOptions = ["prefix","defaultLinkType","basePort","tick","reloadInterval","hello","operationMode","networkID","loglevel","vxlanOffset","subnet","subnetv6","subnetVXLAN","subnetPeer","subnetPeerv6","AllowedPeers",'blacklist','secret']
         if len(sys.argv) == 0:
             print(f"Valid options: {', '.join(validOptions)}")
         else:
@@ -322,8 +318,6 @@ class CLI(Base):
                     config[key] = secret
                 elif key == "tick" or key == "reloadInterval" or key == "hello":
                     config['bird'][key] = int(value)
-                elif key == "gotifyUp" or key == "gotifyDown" or key == "gotifyError" or key == "gotifyDiag" or key == "gotifyChanges" or key == "gotifyMonitor":
-                    config['notifications'][key] = value
                 elif key == "AllowedPeers":
                     if value in config['AllowedPeers']:
                         config['AllowedPeers'].remove(value)

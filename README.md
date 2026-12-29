@@ -31,7 +31,6 @@
 - [x] Active Latency optimisation
 - [x] Packet loss detection & rerouting
 - [x] Support for wgobfs, ipt_xor and AmneziaWG
-- [x] Push notifications via gotify
 
 **Requirements**<br>
 - Debian or Ubuntu
