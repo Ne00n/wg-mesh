@@ -95,7 +95,7 @@ class Latency(Base):
                     #Keep only the last 100 records
                     self.network[entry]['latency'] = self.network[entry]['latency'][-100:]
                     #Packetloss
-                    hasLoss,peakLoss = len(row) < pings -1,(pings -1) - len(row)
+                    hasLoss,peakLoss = len(row) < pings,(pings) - len(row)
                     if hasLoss:
                         #keep packet loss events for 20 minutes * loss
                         self.network[entry]['packetloss'][int(time.time()) + (2100 * int(peakLoss))] = {"peak":peakLoss,"latency":current}
