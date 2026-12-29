@@ -64,37 +64,6 @@ After connecting successfully, a dummy.sh will be created, which assigns a 10.0.
 This will be picked up by bird, so on booth nodes on 10.0.0.1 and 10.0.2.1 should be reachable after bird ran.<br>
 Regarding NAT or in general behind Firewalls, the "connector" is always a Client, the endpoint the Server.<br>
 
-**Example 2+ nodes**<br>
-```
-#Install wg-mesh and initialize the first node
-curl -so- https://raw.githubusercontent.com/Ne00n/wg-mesh/experimental/install.sh | bash -s -- init 0
-#Install wg-mesh and initialize the second node
-curl -so- https://raw.githubusercontent.com/Ne00n/wg-mesh/experimental/install.sh | bash -s -- init 2
-#Install wg-mesh and initialize the third node
-curl -so- https://raw.githubusercontent.com/Ne00n/wg-mesh/experimental/install.sh | bash -s -- init 4
-```
-Grab the Token from Node 0 with 
-```
-wgmesh token
-```
-Connect Node 2 to Node 0 (You need a reverse proxy conigured at Node 0)
-```
-wgmesh connect http://<node0IP>:8080 <token>
-```
-Before you connect the 3rd node, make sure Node 2 already has fully connected.<br>
-Connect Node 4 to Node 0
-```
-wgmesh connect http://<node0IP>:8080 <token>
-```
-Wait for bird to pickup all routes + mesh buildup.<br>
-You can check it with<br>
-```
-birdc show route
-#and/or
-cat /opt/wg-mesh/configs/state.json
-```
-All 3 nodes should be reachable under 10.0.nodeID.1<br>
-
 **Removal**
 ```
 wgmesh down && bash /opt/wg-mesh/deinstall.sh
@@ -102,7 +71,7 @@ wgmesh down && bash /opt/wg-mesh/deinstall.sh
 
 **Updating**
 ```
-wgmesh update && wgmesh migrate && systemctl restart wgmesh && systemctl restart wgmesh-bird
+wgmesh update && wgmesh migrate && systemctl restart wgmesh && systemctl restart wgmesh-bird && systemctl restart wgmesh-diag
 ```
 
 **Limitations**<br>
