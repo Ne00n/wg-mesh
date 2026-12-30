@@ -109,7 +109,6 @@ class Latency(Base):
                         self.logger.debug(f"Loss {node['nic']} ({entry}) Weight: {old}, Latency: {current}, Modified: {node['cost']}, Score: {eventScore}, Count: {eventCount}")
                         if self.reloadPeacemaker(node['nic'],hasLoss,eventCount,node['cost'],old): 
                             self.logger.debug(f"{node['nic']} ({entry}) Triggering Packetloss reload")
-                            self.linkState[node['nic']]['reload'] += 1
                             self.reload.append(node['nic'])
                             self.noWait += 1
                         ongoingLoss += 1
@@ -158,17 +157,8 @@ class Latency(Base):
                 birdConfig = self.Templator.genBird(latencyData,self.peers,self.config)
                 #write
                 self.saveFile(birdConfig,'/etc/bird/bird.conf')
-                nicReload = False
-                #if a link triggers more than 5 reloads per hour, ignore it.
-                for nic in self.reload:
-                    if self.linkState[nic]['reload'] < 5: nicReload = True
-                #check if we need to reset self.linkReloadReset
-                if int(time.time()) > self.linkReloadReset:
-                    self.linkReloadReset = int(time.time()) + 3600
-                    for nic in self.linkState:
-                        self.linkState[nic]['reload'] = 0
                 #reload bird with updates only every 10 minutes or if reload is greater than 1
-                if int(time.time()) > self.lastReload or nicReload:
+                if int(time.time()) > self.lastReload:
                     #keep a copy with the current values in the bird config
                     self.latencyDataState = copy.deepcopy(self.latencyData)
                     #reload
