@@ -109,6 +109,7 @@ class Latency(Base):
                         self.logger.debug(f"Loss {node['nic']} ({entry}) Weight: {old}, Latency: {current}, Modified: {node['cost']}, Score: {eventScore}, Count: {eventCount}")
                         if self.reloadPeacemaker(node['nic'],hasLoss,eventCount,node['cost'],old): 
                             self.logger.debug(f"{node['nic']} ({entry}) Triggering Packetloss reload")
+                            if self.lastReload > (int(time.time()) + 120): self.lastReload = int(time.time()) + 60
                             self.reload.append(node['nic'])
                             self.noWait += 1
                         ongoingLoss += 1
