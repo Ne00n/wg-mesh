@@ -89,7 +89,7 @@ class Wireguard(Base):
         print("Generating config.json")
         connectivity = {"ipv4":ipv4,"ipv6":ipv6,"blacklist":[]}
         iptables = {"leakPrevention":True,"clampMtu":True}
-        bird = {"ospfv2":True,"ospfv3":True,"tick":1,"hello":15,"client":False,"importAll":True,"loglevel":"{ warning, fatal}","reloadInterval":600}
+        bird = {"ospfv2":True,"ospfv3":True,"tick":1,"hello":15,"client":False,"importAll":True,"loglevel":"{ warning, fatal}","reloadInterval":300}
         modules = {"update":False}
         config = {"listenPort":8080,"basePort":51820,"secret":"","operationMode":0,"loglevel":"info","vxlanOffset":0,"subnet":"10.0.0.0/16",
         "subnetv6":"fe82:","subnetPeer":"172.31.0.0/16","subnetPeerv6":"fe81:","subnetVXLAN":"10.0.251.0/24","AllowedPeers":[],"prefix":"pipe",
