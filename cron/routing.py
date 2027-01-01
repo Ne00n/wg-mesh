@@ -38,7 +38,7 @@ logger = logging.getLogger()
 
 gateway = tools.cmd("ip route show default | awk '/default via / {print $3; exit}' | tr -d '\n'")[0]
 config = tools.readFile(f'{path}/configs/config.json')
-asnConfig = {"dataSrc": "https://routing.serv.app","batchSize":5000,"cutOff":5,"asnList": {"32590":{}}}
+asnConfig = {"dataSrc": "https://routing.serv.app","fetchList":True,"batchSize":5000,"cutOff":5,"asnList": {"32590":{}}}
 if not os.path.isfile(f"{path}/configs/asn.json"):
     with open(f"{path}/configs/asn.json", 'w') as f: json.dump(asnConfig, f, indent=4)
 else:
@@ -59,6 +59,13 @@ while True:
         time.sleep(2)
         continue
     waitUntil = currentTime + random.randint(1800,3600)
+    if not "fetchList" in asnConfig or asnConfig['fetchList'] == True:
+        logger.info("Updating local asn list")
+        success, req = tools.call(url=f"{asnConfig['dataSrc']}/asn.json",method="GET")
+        if success:
+            asnList = req.json()
+            asnConfig['asnList'] = asnList
+            tools.saveFile(asnConfig,f'{path}/configs/asn.json')
 
     logger.info("Updating local asn's")
     for asn, settings in asnConfig['asnList'].items():
