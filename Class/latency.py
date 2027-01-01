@@ -19,7 +19,6 @@ class Latency(Base):
         self.path = path
         self.noWait = 0
         self.lastReload = int(time.time()) + 600
-        self.linkReloadReset = int(time.time()) + 3600
         self.currentLinks = self.wg.getLinks(False)
         self.config = self.readFile(f'{path}/configs/config.json')
         self.network = self.readFile(f"{path}/configs/network.json")
